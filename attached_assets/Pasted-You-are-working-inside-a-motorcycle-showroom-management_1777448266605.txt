@@ -1,0 +1,163 @@
+You are working inside a motorcycle showroom management system.
+
+The system currently assumes ALL sales must have an invoice (BL / facture) and a chassis.
+
+This is INCORRECT.
+
+You must introduce a proper distinction between:
+
+1. Motorcycles (with chassis)
+2. Accessories (without chassis: helmets, oils, etc.)
+
+---
+
+# 🎯 OBJECTIVE
+
+Fix incorrect "pending" sales by applying DIFFERENT pricing logic depending on product type.
+
+---
+
+# 🧱 PART 1 — ADD PRODUCT TYPE
+
+## Update sales schema:
+
+Add column:
+
+* product_type ENUM ("moto", "accessory")
+
+## Logic:
+
+* IF chassis_number exists → product_type = "moto"
+* ELSE → product_type = "accessory"
+
+---
+
+# 🔴 PART 2 — PRICE SOURCE RULES
+
+## For MOTORCYCLES:
+
+* MUST use:
+  → invoice (BL / facture) total
+
+* If no BL exists:
+  → status = "pending_invoice"
+
+---
+
+## For ACCESSORIES:
+
+* MUST use:
+  → sales.sell_price (manual input)
+
+* DO NOT require:
+
+  * chassis
+  * BL
+  * livraison_lines
+
+* NEVER mark as "pending_invoice"
+
+---
+
+# ⚠️ PART 3 — FIX CURRENT DATA
+
+## For all sales:
+
+IF:
+
+* chassis_number IS NULL
+
+THEN:
+
+* product_type = "accessory"
+* status = "valid"
+* price_source = "sale"
+
+---
+
+## For motos:
+
+Keep existing logic:
+
+* invoice = source of truth
+
+---
+
+# 📊 PART 4 — UPDATE STATISTICS
+
+## Revenue calculation:
+
+CASE:
+
+IF product_type = "moto":
+→ use invoice.total
+
+IF product_type = "accessory":
+→ use sales.sell_price
+
+---
+
+## Exclude ONLY:
+
+* motos without invoice
+
+DO NOT exclude accessories
+
+---
+
+# 🧾 PART 5 — UI FIXES
+
+## In Statistiques page:
+
+* Remove "pending" label for accessories
+* Show badge:
+
+  * "Moto (Facture)"
+  * "Accessoire (Vente)"
+
+---
+
+## In Cohérence tab:
+
+* ONLY show mismatches for motos
+* EXCLUDE accessories from mismatch detection
+
+---
+
+# 🛡️ PART 6 — VALIDATION RULES
+
+## For motos:
+
+* enforce chassis required
+* enforce invoice required
+
+## For accessories:
+
+* allow no chassis
+* allow no invoice
+* require valid price input
+
+---
+
+# 🚫 FORBIDDEN
+
+* DO NOT force accessories into BL logic
+* DO NOT mark accessories as pending
+* DO NOT use invoice logic for accessories
+
+---
+
+# 🎯 FINAL RESULT
+
+✔ No false "pending" sales
+✔ Clean separation: motos vs accessories
+✔ Accurate statistics
+✔ No broken logic for helmets or small items
+
+---
+
+If schema differs:
+
+* auto-detect and adapt
+
+Implement backend, database, and UI updates.

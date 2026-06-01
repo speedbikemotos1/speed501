@@ -1,0 +1,182 @@
+You are working inside an existing motorcycle showroom management system.
+
+⚠️ CURRENT ISSUE:
+The "Statistiques" page is NOT working and throws an error when opening.
+
+---
+
+# 🛠️ PHASE 1 — DEBUG & FIX (DO THIS FIRST, BEFORE ANY FEATURE)
+
+## 🎯 Goal:
+
+Make `/statistiques` load WITHOUT errors.
+
+## Steps:
+
+1. Identify the error:
+
+   * Check browser console
+   * Check backend logs
+   * Identify exact failing component / API / query
+
+2. Common issues to fix:
+
+   * Missing API endpoint `/api/statistiques`
+   * Undefined/null data (crashes in UI)
+   * Incorrect joins (moto_id / sale_id mismatch)
+   * Async data not loaded before render
+   * Wrong field names
+   * Chart library receiving empty/invalid data
+
+3. Fix rules:
+
+   * Add null safety everywhere
+   * Add loading state in UI
+   * Add fallback values (0 instead of crash)
+   * Ensure API always returns valid JSON
+
+4. Validate:
+
+   * Page loads successfully
+   * No console errors
+   * No backend crashes
+
+🚫 DO NOT continue until the page works correctly
+
+---
+
+# 🎯 PHASE 2 — ENFORCE BUSINESS LOGIC (CRITICAL)
+
+## 🔴 SOURCE OF TRUTH RULE
+
+Sell price must follow:
+
+1. PRIMARY:
+   → invoice.total (facture / bon de livraison)
+
+2. FALLBACK:
+   → sales.sell_price ONLY if invoice missing
+
+3. If both exist and differ:
+   → ALWAYS use invoice.total
+   → mark as inconsistency
+
+---
+
+# 🧹 PHASE 3 — DATA CORRECTION
+
+Automatically fix bad data:
+
+IF:
+
+* invoice exists
+* AND difference > 100 TND
+
+THEN:
+→ update sales.sell_price = invoice.total
+
+Add column:
+
+* sales.corrected_from_invoice = true
+
+Use safe transactions.
+
+---
+
+# 🔄 PHASE 4 — AUTO SYNC
+
+WHEN:
+
+* invoice is created or updated
+
+THEN:
+→ automatically update:
+sales.sell_price = invoice.total
+
+No manual sync allowed.
+
+---
+
+# 🛡️ PHASE 5 — PREVENT FUTURE ERRORS
+
+Fix dashboard input:
+
+* Only numeric input
+* Auto format numbers (thousands separator)
+* Add warnings:
+
+  * < 500 TND → warning
+  * < purchase_price → error
+  * abnormal deviation → warning
+
+---
+
+# ⚠️ PHASE 6 — COHÉRENCE PRIX SYSTEM
+
+Enhance mismatch detection:
+
+* Add severity:
+  LOW (<50)
+  MEDIUM (50–500)
+  HIGH (>500)
+
+* Highlight HIGH in red
+
+* Add actions:
+
+  * "Fix using invoice"
+  * "Mark as reviewed"
+
+---
+
+# 📊 PHASE 7 — STATISTICS (ONLY AFTER FIX)
+
+ALL stats must use:
+
+CASE:
+IF invoice exists → invoice.total
+ELSE → sales.sell_price
+
+Apply to:
+
+* revenue
+* profit
+* margins
+* KPIs
+
+---
+
+# ⚙️ PERFORMANCE
+
+* Use optimized queries (JOIN + GROUP BY)
+* Avoid N+1 queries
+* Cache if needed
+
+---
+
+# 🧪 FINAL VALIDATION
+
+* Page loads without errors ✅
+* Revenue = sum(invoice totals) ✅
+* Inconsistencies reduced ✅
+* New inconsistencies prevented ✅
+
+---
+
+# 🚫 FORBIDDEN
+
+* No mock data
+* No hardcoded values
+* No UI-only fixes without backend logic
+
+---
+
+# 🎯 FINAL RESULT
+
+✔ Working "Statistiques" page
+✔ Clean data
+✔ No crashes
+✔ Invoice as source of truth
+✔ System prevents future mistakes
+
+If schema differs, auto-detect and adapt.

@@ -1,0 +1,191 @@
+You are working inside an existing motorcycle showroom management system.
+
+Your task is to COMPLETELY ELIMINATE price incoherence by enforcing a **single source of truth**:
+
+👉 The sell price MUST come ONLY from invoice (facture / bon de livraison client)
+
+---
+
+# 🎯 PRIMARY OBJECTIVE
+
+Remove all manual price input from the dashboard and ensure all prices are automatically derived from invoices.
+
+---
+
+# 🔴 CORE BUSINESS RULE (NON-NEGOTIABLE)
+
+1. The ONLY valid sell price is:
+   → invoice.total
+
+2. The dashboard (sales module):
+   ❌ must NOT accept manual total input anymore
+
+3. If invoice does not exist:
+   → sale has NO final price yet (status = "pending invoicing")
+
+---
+
+# 🧹 PART 1 — REMOVE MANUAL INPUT (CRITICAL)
+
+## In CreateSaleDialog / Sales UI:
+
+* REMOVE:
+
+  * total_to_pay input field
+  * any manual price fields
+
+* REPLACE WITH:
+
+  * label:
+    "Prix final défini automatiquement par la facture"
+
+* Keep:
+
+  * client selection
+  * moto / chassis selection
+  * deposit (optional)
+
+---
+
+# 🔄 PART 2 — AUTO PRICE FROM INVOICE
+
+WHEN:
+
+* invoice (facture / BL) is created OR updated
+
+THEN:
+
+* automatically update linked sale:
+
+  sales.sell_price = invoice.total
+  sales.price_source = "invoice"
+  sales.updated_at = NOW()
+
+---
+
+# 🧱 PART 3 — DATABASE CHANGES
+
+Ensure sales table has:
+
+* sell_price (numeric)
+* price_source ENUM ("invoice")
+* updated_at timestamp
+
+Optional:
+
+* remove or deprecate total_to_pay
+
+---
+
+# ⚠️ PART 4 — HANDLE SALES WITHOUT INVOICE
+
+If:
+
+* sale exists
+* but no invoice
+
+THEN:
+
+* mark as:
+  status = "pending_invoice"
+
+In UI:
+
+* show badge:
+  "En attente de facture"
+
+DO NOT include these in:
+
+* revenue
+* profit
+* statistics
+
+---
+
+# 📊 PART 5 — UPDATE STATISTICS LOGIC
+
+ALL statistics MUST use:
+
+ONLY:
+→ invoice.total
+
+DO NOT:
+
+* use fallback to sales.sell_price anymore
+
+Exclude:
+
+* sales without invoice
+
+---
+
+# 🛡️ PART 6 — LOCK DATA AFTER INVOICE
+
+Once invoice exists:
+
+* disable editing of:
+
+  * price
+  * related financial fields
+
+* enforce read-only state in UI
+
+---
+
+# ⚠️ PART 7 — CLEAN EXISTING DATA
+
+For all existing sales:
+
+IF:
+
+* invoice exists
+
+THEN:
+
+* set:
+  sales.sell_price = invoice.total
+  sales.price_source = "invoice"
+
+Remove inconsistencies permanently.
+
+---
+
+# 🧪 PART 8 — VALIDATION
+
+After implementation:
+
+* Verify:
+  revenue = SUM(invoice.total)
+
+* Ensure:
+  no mismatches exist anymore
+
+* Ensure:
+  no UI allows manual price entry
+
+---
+
+# 🚫 FORBIDDEN
+
+* NO manual price input in dashboard
+* NO fallback logic
+* NO duplicate price sources
+* NO mock data
+
+---
+
+# 🎯 FINAL RESULT
+
+✔ Zero price incoherence
+✔ Single source of truth (invoice)
+✔ Fully automated pricing
+✔ Clean and reliable statistics
+✔ No possibility of user error
+
+---
+
+If schema differs:
+
+* auto-detect and adapt
+
+Do NOT stop at UI. You must update backend logic, database, and workflows.

@@ -1,0 +1,284 @@
+You are working inside an existing **motorcycle showroom management system**.
+
+Your task is to design and implement a **new advanced analytics dashboard called "Statistiques"** using ONLY real data from the application (NO mock data, NO hardcoding).
+
+---
+
+# 📍 UI PLACEMENT (IMPORTANT)
+
+* Add a new menu item **"Statistiques"**
+* Place it in the **top header navigation**, specifically:
+  👉 **immediately to the LEFT of the "Client" icon**
+* The page route must be:
+  `/statistiques`
+
+---
+
+# 🧩 EXISTING DATA SOURCES (USE ALL OF THEM)
+
+### 1. Purchases (Bon de livraison)
+
+* id, moto_id
+* model, color
+* purchase_price
+* purchase_date
+
+### 2. Stock
+
+* moto_id
+* status: available / sold / returned
+
+### 3. Sales (Ventes / Dashboard)
+
+* sale_id
+* moto_id
+* sell_price
+* sell_date
+* client_id
+
+### 4. Payments
+
+* sale_id
+* total_amount
+* deposit
+* remaining
+* payment_status (paid / credit / partial)
+
+---
+
+# 🔗 DATA RELATIONSHIPS (CRITICAL)
+
+* moto_id → links purchases, stock, sales
+* sale_id → links sales and payments
+* NEVER duplicate data
+* ALWAYS compute using joins / relations
+
+---
+
+# 🎯 PRIMARY GOAL
+
+Provide **actionable business insights** that help:
+
+* increase profit
+* reduce stock stagnation
+* improve cash flow
+* optimize purchasing decisions
+
+---
+
+# 📊 CORE METRICS (REQUIRED)
+
+## 🏍️ 1. Sales Velocity (MOST IMPORTANT KPI)
+
+For each motorcycle:
+
+* time_to_sell = sell_date - purchase_date
+
+Display:
+
+* Average time to sell (days)
+* Median time (more reliable than average)
+* Fastest sale
+* Slowest sale
+
+---
+
+## 💰 2. Profitability Analysis
+
+* Profit per moto = sell_price - purchase_price
+* Total profit
+* Average profit per moto
+* Profit by:
+
+  * model
+  * color
+
+Highlight:
+
+* Most profitable model
+* Least profitable model
+
+---
+
+## 📈 3. Revenue & Cash Flow
+
+* Total revenue
+* Total collected cash (sum of payments)
+* Outstanding credit (sum remaining)
+
+KPIs:
+
+* Cash vs Credit ratio
+* Average deposit %
+
+---
+
+## 💳 4. Payment Behavior
+
+* % fully paid vs credit vs partial
+* Average payment delay (if data available)
+* Risk indicator:
+
+  * high outstanding clients
+
+---
+
+## 🎨 5. Product Insights
+
+### Models:
+
+* Top selling models (count + %)
+
+### Colors:
+
+* Most sold colors
+* FASTEST selling colors (lowest avg time_to_sell)
+
+---
+
+## 📦 6. Stock Intelligence
+
+* Current stock:
+
+  * available
+  * sold
+  * returned
+
+* Dead stock detection:
+
+  * motos in stock > X days (configurable, default 30 days)
+
+* Inventory turnover:
+  sold / total purchased
+
+---
+
+## ⚠️ 7. Alerts & Business Warnings (VERY IMPORTANT)
+
+Automatically detect:
+
+* Slow-moving models
+* Low-margin sales
+* High credit exposure
+* Dead stock
+
+Display as:
+👉 warning cards (red / orange)
+
+---
+
+## 📊 8. Trends (TIME-BASED)
+
+* Sales per month
+* Revenue per month
+* Profit per month
+
+Optional:
+
+* Growth rate (% change month-to-month)
+
+---
+
+# 🎨 UI / UX REQUIREMENTS
+
+## Layout:
+
+* Top: KPI cards (key numbers)
+* Middle: Charts
+* Bottom: Tables
+
+## Components:
+
+* KPI cards
+* Bar charts → models / colors
+* Pie chart → payment distribution
+* Line chart → trends over time
+* Table → detailed breakdown
+
+Use:
+
+* Chart.js OR Recharts
+
+---
+
+# ⚙️ TECHNICAL REQUIREMENTS
+
+## Backend:
+
+* Create endpoint:
+  `/api/statistiques`
+
+* Implement:
+
+  * Aggregation queries
+  * Joins across modules
+  * Efficient grouping
+
+## Performance:
+
+* Avoid N+1 queries
+* Use optimized SQL (GROUP BY, JOIN)
+* Cache results if needed
+
+---
+
+# 🧠 SMART FEATURES (HIGH VALUE)
+
+## 1. Filters (VERY IMPORTANT)
+
+Allow filtering by:
+
+* date range
+* model
+* color
+
+---
+
+## 2. Configurable thresholds
+
+* dead stock days (default 30)
+* low profit threshold
+
+---
+
+## 3. Drill-down capability
+
+* Click a model → see detailed sales
+* Click a KPI → open detailed table
+
+---
+
+# 🧪 VALIDATION RULES
+
+* Numbers MUST match real DB data
+* Handle missing/null values
+* No fake or estimated values
+
+---
+
+# 🚀 FINAL OUTPUT
+
+* Fully working "Statistiques" page
+* Integrated into navigation (left of Client icon)
+* Clean, professional UI
+* Business-oriented insights (not just raw data)
+
+---
+
+# ❗ IMPORTANT
+
+If field names differ:
+
+* auto-detect schema
+* adapt dynamically
+
+If relationships are unclear:
+
+* infer from moto_id and sale_id
+
+---
+
+# 🧩 BONUS (if possible)
+
+* Export to CSV / Excel
+* Print-friendly report
